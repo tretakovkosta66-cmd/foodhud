@@ -589,25 +589,25 @@ elif view == VIEWS[2]:
 elif view == VIEWS[5]:
     st.markdown('<div class="hero">Правила системы<span>Меняйте условия — таблица рекомендаций пересчитается</span></div>', unsafe_allow_html=True)
     p = load_rules()
-    st.markdown('<div class="sub">Пороги очереди и загрузки</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub">Когда советовать кафе или столовую</div>', unsafe_allow_html=True)
     c1, c2 = st.columns(2)
     with c1:
-        p["r1_queue_min"] = st.number_input("R1: в столовой от, чеков за 15 мин", 1, 80, int(p["r1_queue_min"]), key="r1q")
-        p["r2_cafe_max"] = st.number_input("R2: в кафе от, чеков за 15 мин (отключить перелив)", 1, 80, int(p["r2_cafe_max"]), key="r2c")
-        p["r3_cafe_stop"] = st.number_input("R3: в кафе от, чеков за 15 мин (не направлять)", 1, 80, int(p["r3_cafe_stop"]), key="r3c")
+        p["r1_queue_min"] = st.number_input("Очередь в столовой, с которой советуем кафе (человек за 15 минут)", 1, 80, int(p["r1_queue_min"]), key="r1q")
+        p["r2_cafe_max"] = st.number_input("Кафе загружено, перестаём отправлять туда людей (человек за 15 минут)", 1, 80, int(p["r2_cafe_max"]), key="r2c")
+        p["r3_cafe_stop"] = st.number_input("Кафе переполнено, туда никого не направляем (человек за 15 минут)", 1, 80, int(p["r3_cafe_stop"]), key="r3c")
     with c2:
-        p["r4_salad_min"] = st.number_input("R4: в столовой от, салатов за 15 мин", 1, 30, int(p["r4_salad_min"]), key="r4s")
-        p["r4_offer_per_hour"] = st.number_input("R4: не больше предложений салата в час", 1, 30, int(p["r4_offer_per_hour"]), key="r4h")
-        p["r5_monday_push"] = st.text_input("R5: понедельник, время первого сообщения (ЧЧ:ММ)", str(p["r5_monday_push"]), key="r5t")
-    st.markdown('<div class="sub">Остатки и списания</div>', unsafe_allow_html=True)
+        p["r4_salad_min"] = st.number_input("Салатов в столовой за 15 минут, с которых предлагаем салат из кафе", 1, 30, int(p["r4_salad_min"]), key="r4s")
+        p["r4_offer_per_hour"] = st.number_input("Не больше предложений салата из кафе в час", 1, 30, int(p["r4_offer_per_hour"]), key="r4h")
+        p["r5_monday_push"] = st.text_input("Понедельник: время первого сообщения (ЧЧ:ММ)", str(p["r5_monday_push"]), key="r5t")
+    st.markdown('<div class="sub">Остатки и пятница</div>', unsafe_allow_html=True)
     d1, d2 = st.columns(2)
     with d1:
-        p["r6_time"] = st.text_input("R6: время проверки остатков (ЧЧ:ММ)", str(p["r6_time"]), key="r6t")
-        p["r6_leftover_min"] = st.number_input("R6: если осталось от, порций", 1, 100, int(p["r6_leftover_min"]), key="r6l")
-        p["r6_discount_pct"] = st.number_input("R6: размер скидки, %", 0, 90, int(p["r6_discount_pct"]), key="r6d")
+        p["r6_time"] = st.text_input("Во сколько проверять остатки еды (ЧЧ:ММ)", str(p["r6_time"]), key="r6t")
+        p["r6_leftover_min"] = st.number_input("Скидка, если осталось не меньше порций", 1, 100, int(p["r6_leftover_min"]), key="r6l")
+        p["r6_discount_pct"] = st.number_input("Размер скидки на остатки, %", 0, 90, int(p["r6_discount_pct"]), key="r6d")
     with d2:
-        p["r7_cut_min_pct"] = st.number_input("R7: меньше готовить, от %", 0, 90, int(p["r7_cut_min_pct"]), key="r7a")
-        p["r7_cut_max_pct"] = st.number_input("R7: меньше готовить, до %", 0, 90, int(p["r7_cut_max_pct"]), key="r7b")
+        p["r7_cut_min_pct"] = st.number_input("Пятница: готовить меньше, минимум %", 0, 90, int(p["r7_cut_min_pct"]), key="r7a")
+        p["r7_cut_max_pct"] = st.number_input("Пятница: готовить меньше, максимум %", 0, 90, int(p["r7_cut_max_pct"]), key="r7b")
     if st.button("Сохранить правила", key="save_rules"):
         old = load_rules()
         save_rules(p)
