@@ -272,31 +272,47 @@ def changes_text(old, new):
     return "Изменены правила перенаправления потоков:\n" + "\n".join(lines)
 
 
-def vk_send(text):
-    """Отправка сообщения через VK API. Возвращает (ok, текст для пользователя).
-    Токен берётся из переменной окружения VK_TOKEN, адресат — из VK_PEER_ID."""
+def _secret(name):
+    """Секрет из переменной окружения (сервер) или из секретов Streamlit Cloud."""
+    value = os.environ.get(name, "")
+    if not value:
+        try:
+            value = st.secrets.get(name, "")
+        except Exception:
+            value = ""
+    return str(value).strip()
+
+
+def vk_call(method, params):
+    """Вызов метода VK API. Возвращает поле response или бросает исключение с текстом ошибки."""
     import json
-    import random
     import urllib.parse
     import urllib.request
-    token = os.environ.get("VK_TOKEN", "").strip()
-    peer = os.environ.get("VK_PEER_ID", "").strip()
-    if not token or not peer:
-        return False, "Не задан VK_TOKEN или VK_PEER_ID, сообщение не отправлено (демо-режим)."
-    body = urllib.parse.urlencode({
-        "peer_id": peer, "message": text, "random_id": random.randint(1, 2**31 - 1),
-        "access_token": token, "v": VK_API_VERSION,
-    }).encode("utf-8")
-    try:
-        req = urllib.request.Request("https://api.vk.com/method/messages.send", data=body)
-        with urllib.request.urlopen(req, timeout=15) as r:
-            res = json.loads(r.read().decode("utf-8"))
-    except Exception as ex:
-        return False, f"Нет связи с VK: {ex}"
+    token = _secret("VK_TOKEN")
+    if not token:
+        raise RuntimeError("не задан VK_TOKEN в секретах приложения")
+    body = urllib.parse.urlencode({**params, "access_token": token, "v": VK_API_VERSION}).encode("utf-8")
+    req = urllib.request.Request(f"https://api.vk.com/method/{method}", data=body)
+    with urllib.request.urlopen(req, timeout=15) as r:
+        res = json.loads(r.read().decode("utf-8"))
     if "error" in res:
         err = res["error"]
-        return False, f"VK вернул ошибку {err.get('error_code')}: {err.get('error_msg')}"
-    return True, f"Сообщение отправлено в VK (id {res.get('response')})."
+        raise RuntimeError(f"ошибка {err.get('error_code')}: {err.get('error_msg')}")
+    return res["response"]
+
+
+def vk_recipients():
+    """id всех пользователей, которые писали сообществу (диалоги сообщества)."""
+    items = vk_call("messages.getConversations", {"count": 200, "filter": "all"})["items"]
+    return [it["conversation"]["peer"]["id"] for it in items
+            if it["conversation"]["peer"]["type"] == "user"]
+
+
+def vk_send(text, peer_id):
+    """Отправка одного сообщения пользователю. Возвращает id сообщения."""
+    import random
+    return vk_call("messages.send", {"peer_id": peer_id, "message": text,
+                                     "random_id": random.randint(1, 2**31 - 1)})
 
 
 def build_rules(p):
@@ -550,12 +566,26 @@ elif view == VIEWS[5]:
         if text is None:
             st.info("Изменений нет, сообщение не отправлено.")
         else:
-            ok, msg = vk_send(text)
-            if ok:
-                st.success(f"Правила сохранены. {msg}")
-            else:
-                st.warning(f"Правила сохранены. {msg}")
-    st.markdown('<div style="text-align:center;color:#FFFFFF;opacity:.85;font-size:.85rem;">Изменения правил отправляются в VK при сохранении, если заданы переменные VK_TOKEN и VK_PEER_ID.</div>', unsafe_allow_html=True)
+            try:
+                peers = vk_recipients()
+            except Exception as ex:
+                peers = []
+                st.warning(f"Правила сохранены, но получатели из VK не получены: {ex}")
+            if peers:
+                sent, errors = 0, []
+                for pid in peers:
+                    try:
+                        vk_send(text, pid)
+                        sent += 1
+                    except Exception as ex:
+                        errors.append(f"id {pid}: {ex}")
+                st.success(f"Правила сохранены. Отправлено получателям: {sent} из {len(peers)}.")
+                st.caption("Получатели: " + ", ".join(str(x) for x in peers))
+                for err in errors:
+                    st.caption(err)
+            elif not st.session_state.get("_vk_warned"):
+                st.info("Пока никто не писал сообществу, поэтому отправлять некому. Попросите пользователей написать сообществу.")
+    st.markdown('<div style="text-align:center;color:#FFFFFF;opacity:.85;font-size:.85rem;">Изменения правил отправляются всем, кто писал сообществу ВКонтакте.</div>', unsafe_allow_html=True)
 
 elif view == VIEWS[3]:
     st.markdown('<div class="hero">Расчёты и сравнения<span>Средние, лаг, замещение</span></div>', unsafe_allow_html=True)
