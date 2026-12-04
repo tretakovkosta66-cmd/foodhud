@@ -1,0 +1,13 @@
+{
+  "r1_queue_min": 7,
+  "r2_cafe_max": 20,
+  "r3_cafe_stop": 32,
+  "r4_salad_min": 3,
+  "r4_offer_per_hour": 3,
+  "r5_monday_push": "12:20",
+  "r6_time": "14:00",
+  "r6_leftover_min": 5,
+  "r6_discount_pct": 30,
+  "r7_cut_min_pct": 20,
+  "r7_cut_max_pct": 30
+}

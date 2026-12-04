@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin:0; padding:0; background:transparent; overflow:hidden;
+    font-family:'Montserrat','Segoe UI',sans-serif; color:#FFFFFF; }
+  .wrap { padding:8px 28px 0 28px; user-select:none; }
+  .label { font-size:12px; letter-spacing:.16em; text-transform:uppercase; margin-bottom:30px; }
+  .area { position:relative; height:44px; cursor:pointer; touch-action:none; outline:none; }
+  .track { position:absolute; left:0; right:0; top:50%; height:8px; margin-top:-4px;
+    background:#FFFFFF; border:none; box-shadow:none; }
+  .knob { position:absolute; top:50%; width:24px; height:24px; margin:-12px 0 0 -12px;
+    border-radius:50%; background:#000000; border:none; box-shadow:0 0 0 0 rgba(0,0,0,0);
+    transition:box-shadow .25s ease, transform .25s ease; }
+  .area:hover .knob { box-shadow:0 0 0 5px rgba(0,0,0,.18), 0 0 14px 5px rgba(0,0,0,.45); }
+  .knob.active { transform:scale(1.12);
+    box-shadow:0 0 0 9px rgba(0,0,0,.22), 0 0 22px 9px rgba(0,0,0,.6); }
+  .bubble { position:absolute; top:-6px; transform:translateX(-50%); font-size:14px; font-weight:500;
+    color:#FFFFFF; white-space:nowrap; }
+  .ends { position:relative; height:16px; font-size:12px; color:#FFFFFF; margin-top:6px; }
+  .ends span { position:absolute; top:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="label" id="label"></div>
+  <div class="area" id="area" tabindex="0">
+    <div class="track"></div>
+    <div class="bubble" id="bubble">80%</div>
+    <div class="knob" id="knob"></div>
+  </div>
+  <div class="ends">
+    <span id="minL" style="left:0">50%</span>
+    <span id="maxL" style="right:0">95%</span>
+  </div>
+</div>
+<script>
+(function () {
+  const state = { min: 50, max: 95, step: 5, value: 80 };
+  const area = document.getElementById('area');
+  const knob = document.getElementById('knob');
+  const bubble = document.getElementById('bubble');
+  let dragging = false;
+
+  function send(type, extra) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, extra), '*');
+  }
+  function setHeight() {
+    send('streamlit:setFrameHeight', { height: document.body.scrollHeight + 4 });
+  }
+  function place(v) {
+    state.value = v;
+    const p = (v - state.min) / (state.max - state.min) * 100;
+    knob.style.left = p + '%';
+    bubble.style.left = p + '%';
+    bubble.textContent = v + '%';
+  }
+  function valueFromX(clientX) {
+    const r = area.getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    let v = state.min + f * (state.max - state.min);
+    v = Math.round(v / state.step) * state.step;
+    return Math.min(state.max, Math.max(state.min, v));
+  }
+
+  area.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    area.setPointerCapture(e.pointerId);
+    place(valueFromX(e.clientX));
+    knob.classList.add('active');
+  });
+  area.addEventListener('pointermove', function (e) {
+    if (dragging) place(valueFromX(e.clientX));
+  });
+  area.addEventListener('pointerup', function () {
+    if (!dragging) return;
+    dragging = false;
+    knob.classList.remove('active');
+    send('streamlit:setComponentValue', { value: state.value, dataType: 'json' });
+  });
+  area.addEventListener('keydown', function (e) {
+    let v = state.value;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v = Math.min(state.max, v + state.step);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') v = Math.max(state.min, v - state.step);
+    else return;
+    place(v);
+    send('streamlit:setComponentValue', { value: v, dataType: 'json' });
+  });
+
+  window.addEventListener('message', function (e) {
+    const d = e.data;
+    if (!d || d.type !== 'streamlit:render') return;
+    const a = d.args || {};
+    state.min = a.min; state.max = a.max; state.step = a.step;
+    document.getElementById('label').textContent = a.label || '';
+    document.getElementById('minL').textContent = a.min + '%';
+    document.getElementById('maxL').textContent = a.max + '%';
+    if (!dragging) place(Math.round(a.value));
+    setHeight();
+  });
+
+  send('streamlit:componentReady', { apiVersion: 1 });
+  setHeight();
+})();
+</script>
+</body>
+</html>
