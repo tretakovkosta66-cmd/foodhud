@@ -13,8 +13,10 @@ import streamlit.components.v1 as components
 
 DATA_DIR = Path(os.environ.get("DATA_DIR", Path(__file__).parent))
 slider_component = components.declare_component("food_slider", path=str(DATA_DIR / "slider_component"))
+nav_component = components.declare_component("food_nav", path=str(DATA_DIR / "nav_component"))
+
 DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт"]
-VIEWS = ["Временные ряды", "Тепловая карта", "Блюда-заменители", "Расчёты", "Рекомендации", "Правила"]
+VIEWS = ["Расчёты", "Тепловая карта", "Блюда-заменители", "Таблицы", "Рекомендации", "Правила"]
 
 st.set_page_config(page_title="Умный фуд-хаб", layout="wide")
 
@@ -23,13 +25,35 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;500&display=swap');
 html, body, .stApp, [class*="css"] {background:#000 !important; color:#EDEDED; font-family:'Montserrat', 'Segoe UI', sans-serif;}
 header[data-testid="stHeader"], [data-testid="stDecoration"], [data-testid="stToolbar"], [data-testid="stStatusWidget"] {display:none !important;}
-.block-container {padding-top:3rem; padding-bottom:0 !important; max-width:1240px;}
+.block-container {padding-top:0.2rem; padding-bottom:0 !important; max-width:1240px;}
 [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {display:none !important; height:0 !important; padding:0 !important;}
 [data-testid="stMain"] section.main, [data-testid="stAppViewContainer"] {padding-bottom:0 !important;}
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {scroll-behavior:smooth !important;}
 @keyframes fadeUp {from {opacity:0; transform:translateY(14px);} to {opacity:1; transform:none;}}
 .brand, .hero, .line {animation:fadeUp 1.1s ease-out both;}
-.brand {text-align:center; font-weight:200; font-size:3.2rem; letter-spacing:.22em; margin:0 0 1.6rem 0; text-transform:uppercase;}
+.st-key-tb_left, .st-key-tb_right {position:fixed; top:6px; z-index:100000; width:230px;}
+.st-key-tb_left {left:12px;}
+.st-key-tb_right {right:12px;}
+.st-key-tb_left div[data-testid="stButton"] button, .st-key-tb_right div[data-testid="stButton"] button {width:230px !important; min-width:230px; height:40px; min-height:40px; padding:0 14px; border-radius:999px; font-size:12px; letter-spacing:.12em;}
+/* вкладки раздела «Расчёты»: по центру, крупнее, разделены белыми линиями */
+div[role="tablist"] {display:flex !important; justify-content:center !important; width:100% !important; gap:0 !important;}
+button[role="tab"] {padding:.6rem 1.6rem !important; flex:0 0 auto !important;}
+button[role="tab"] p, button[role="tab"] div {color:#FFFFFF !important; font-size:1.08rem !important; font-weight:500 !important; letter-spacing:.06em;}
+button[role="tab"] + button[role="tab"] {border-left:2px solid #FFFFFF !important;}
+div[data-baseweb="tab-highlight"], div[role="tablist"] + div > div {background-color:#FFFFFF !important;}
+[data-testid="stPlotlyChart"], [data-testid="stPlotlyChart"] > div, .js-plotly-plot, .plot-container, .main-svg {background:transparent !important;}
+.main-svg .bg {fill:transparent !important;}
+/* разделы «Расчёты»: обычный текст, кликабельный, выбранный подчёркнут */
+.st-key-subtab_ts button, .st-key-subtab_hm button, .st-key-subtab_sub button, .st-key-subtab_tbl button {background:transparent !important; border:none !important; box-shadow:none !important; color:#FFFFFF !important; padding:6px 4px !important; min-height:auto !important; height:auto !important; width:100% !important; transform:none !important;}
+.st-key-subtab_ts button p, .st-key-subtab_hm button p, .st-key-subtab_sub button p, .st-key-subtab_tbl button p {color:#FFFFFF !important; font-size:1.08rem !important; font-weight:400 !important; letter-spacing:.08em !important; margin:0 !important;}
+.st-key-subtab_ts button, .st-key-subtab_hm button, .st-key-subtab_sub button, .st-key-subtab_tbl button:hover {text-shadow:0 0 14px rgba(255,255,255,.7);}
+.st-key-subtab_ts button[kind="primary"], .st-key-subtab_hm button[kind="primary"], .st-key-subtab_sub button[kind="primary"], .st-key-subtab_tbl button[kind="primary"] {background:transparent !important; border:none !important; box-shadow:none !important;}
+.st-key-subtab_ts button[kind="primary"] p, .st-key-subtab_hm button[kind="primary"] p, .st-key-subtab_sub button[kind="primary"] p, .st-key-subtab_tbl button[kind="primary"] p {font-weight:600 !important; text-decoration:underline; text-underline-offset:8px; text-decoration-thickness:2px;}
+.qr-help {color:#FFFFFF; font-size:1.05rem; letter-spacing:.04em; line-height:1.6; padding-top:.6rem;}
+.qr-help .qr-title {font-weight:500; letter-spacing:.16em; text-transform:uppercase; margin-bottom:.6rem;}
+.qr-help ol {padding-left:1.3rem; margin:0;}
+[data-testid="stImage"] img {border-radius:18px; border:1px solid rgba(255,255,255,.8); box-shadow:0 0 30px 6px rgba(255,255,255,.22); padding:12px; background:#FFFFFF;}
+.brand {text-align:center; font-weight:200; font-size:3.2rem; letter-spacing:.22em; margin:4.2rem 0 1.6rem 0; text-transform:uppercase;}
 .line {width:92vw; height:4px; margin:0 0 1.8rem calc(50% - 46vw); border-radius:4px; background:#FFFFFF; opacity:1; box-shadow:0 0 18px 4px rgba(255,255,255,.8);}
 .hero {text-align:center; font-weight:300; font-size:1.6rem; letter-spacing:.12em; margin:0 0 1.6rem 0;}
 .hero span {display:block; font-size:.75rem; font-weight:400; letter-spacing:.3em; color:#FFFFFF; opacity:1; margin-top:.6rem; text-transform:uppercase;}
@@ -43,7 +67,8 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.
 div[data-testid="stMetric"] {border:1px solid rgba(255,255,255,.22); border-radius:10px; padding:14px 18px; background:rgba(255,255,255,.02); transition:border-color .3s ease, background .3s ease;}
 div[data-testid="stMetric"]:hover {border-color:rgba(255,255,255,.55); background:rgba(255,255,255,.05);}
 @keyframes viewIn {from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:none;}}
-[data-testid="stElementContainer"], [data-testid="element-container"] {animation:viewIn .6s ease-out both;}
+@keyframes pageFade {from {opacity:0;} to {opacity:1;}}
+.block-container {animation:pageFade .5s ease-out both;}
 
 /* кнопки переключения видов: компактные, квадрат, чёрно-белый градиент, текст всегда читается */
 div[data-testid="stButton"] button {border:1px solid #FFFFFF; border-radius:4px; background:#000; color:#FFFFFF; font-family:'Montserrat', sans-serif; font-weight:300; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; padding:8px 8px; min-height:40px; width:100%; overflow:visible; white-space:nowrap; transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease;}
@@ -56,6 +81,128 @@ div[data-testid="stMetricLabel"] p {white-space:normal !important; overflow:visi
 div[data-testid="stMetricValue"] {font-weight:300;}
 </style>
 """, unsafe_allow_html=True)
+
+
+# ---------- стартовый экран: выбор роли и вход администратора ----------
+def _read_secret(name):
+    value = os.environ.get(name, "")
+    if not value:
+        try:
+            value = st.secrets.get(name, "")
+        except Exception:
+            value = ""
+    return str(value).strip()
+
+
+def _admin_token():
+    """Подтверждение входа для ссылок: хэш от пароля администратора, сам пароль в ссылке не появляется."""
+    import hashlib
+    import hmac
+    pwd = _read_secret("ADMIN_PASSWORD")
+    if not pwd:
+        return ""
+    return hmac.new(pwd.encode("utf-8"), b"foodhub-admin", hashlib.sha256).hexdigest()
+
+
+def _set_role(role):
+    st.session_state["_role"] = role
+
+
+def _open_login():
+    st.session_state["_want_login"] = True
+
+
+def _back_to_roles():
+    st.session_state.pop("_want_login", None)
+    st.session_state.pop("_login_err", None)
+
+
+def _reset_role():
+    for key in ("_role", "_want_login", "_login_err"):
+        st.session_state.pop(key, None)
+    st.query_params.clear()
+
+
+def _try_admin_login():
+    import hmac
+    real_login = _read_secret("ADMIN_LOGIN")
+    real_pwd = _read_secret("ADMIN_PASSWORD")
+    if not real_login or not real_pwd:
+        st.session_state["_login_err"] = "Вход не настроен: в секретах не заданы ADMIN_LOGIN и ADMIN_PASSWORD."
+        return
+    login = st.session_state.get("adm_login", "").strip()
+    pwd = st.session_state.get("adm_pwd", "")
+    if hmac.compare_digest(login, real_login) and hmac.compare_digest(pwd, real_pwd):
+        st.session_state["_role"] = "admin"
+        st.session_state.pop("_login_err", None)
+        st.session_state.pop("_want_login", None)
+        st.query_params["role"] = "admin"
+        st.query_params["k"] = _admin_token()
+    else:
+        st.session_state["_login_err"] = "Неверный логин или пароль."
+
+
+if not st.session_state.get("_role"):
+    import hmac as _hmac
+    _tok = _admin_token()
+    if _tok and st.query_params.get("role") == "admin" and _hmac.compare_digest(st.query_params.get("k", ""), _tok):
+        st.session_state["_role"] = "admin"
+    else:
+        components.html("<script>(function(){})();</script>", height=0)
+if not st.session_state.get("_role"):
+    st.markdown("""
+<style>
+@keyframes introUp {from {opacity:0; transform:translateY(70px);} to {opacity:1; transform:none;}}
+@keyframes introFade {from {opacity:0;} to {opacity:1;}}
+@keyframes introLine {from {transform:scaleX(0); opacity:0;} to {transform:scaleX(1); opacity:1;}}
+.intro-wrap {display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-top:14vh; margin-bottom:1.2rem;}
+.intro-title {font-weight:200; font-size:3.6rem; letter-spacing:.24em; text-transform:uppercase; color:#FFFFFF;
+  margin:0; animation:introUp 1.6s cubic-bezier(.2,.7,.2,1) both;}
+.intro-line {width:min(520px,70vw); height:2px; margin:1.6rem auto 1.4rem auto; background:#FFFFFF; border-radius:2px;
+  transform-origin:center; animation:introLine 1.2s .9s ease-out both; box-shadow:0 0 14px 2px rgba(255,255,255,.5);}
+.intro-sub {font-weight:300; font-size:1rem; letter-spacing:.18em; text-transform:uppercase; color:#FFFFFF;
+  margin:0; animation:introFade 1.4s 1.5s ease-out both;}
+.intro-role {font-weight:400; font-size:1.1rem; letter-spacing:.22em; text-transform:uppercase; color:#FFFFFF;
+  margin-top:2rem; animation:introFade 1.4s 1.9s ease-out both;}
+div[data-testid="stColumn"] {animation:introFade 1.2s 2.1s ease-out both;}
+</style>
+""", unsafe_allow_html=True)
+
+    if st.session_state.get("_want_login"):
+        st.markdown("""
+<div class="intro-wrap">
+  <div class="intro-title">Умный фуд-хаб</div>
+  <div class="intro-line"></div>
+  <div class="intro-role">Вход для администратора</div>
+</div>
+""", unsafe_allow_html=True)
+        _, mid, _ = st.columns([1, 1.2, 1])
+        with mid:
+            st.text_input("Логин", key="adm_login")
+            st.text_input("Пароль", type="password", key="adm_pwd")
+            if st.session_state.get("_login_err"):
+                st.error(st.session_state["_login_err"])
+            b1, b2 = st.columns(2)
+            with b1:
+                st.button("Войти", key="btn_login", on_click=_try_admin_login, use_container_width=True)
+            with b2:
+                st.button("Назад", key="btn_back", on_click=_back_to_roles, use_container_width=True)
+        st.stop()
+
+    st.markdown("""
+<div class="intro-wrap">
+  <div class="intro-title">Умный фуд-хаб</div>
+  <div class="intro-line"></div>
+  <div class="intro-sub">Балансировка потоков столовой и кафе</div>
+  <div class="intro-role">Выбери свою роль</div>
+</div>
+""", unsafe_allow_html=True)
+    _, c1, c2, _ = st.columns([1, 1, 1, 1], gap="medium")
+    with c1:
+        st.button("СТУДЕНТ", key="role_student", on_click=_set_role, args=("student",), use_container_width=True)
+    with c2:
+        st.button("АДМИНИСТРАТОР", key="role_admin", on_click=_open_login, use_container_width=True)
+    st.stop()
 
 
 @st.cache_data
@@ -275,49 +422,17 @@ def changes_text(old, new):
     return "Обновлены правила перенаправления студентов:\n" + "\n".join(lines)
 
 
-def student_advice(p, prof_ct, prof_ca):
-    """Рекомендация студенту. Загрузка берётся из типичного профиля по времени,
-    пороги — из правил (p). Поэтому при изменении правил меняется и совет."""
-    from datetime import datetime, timedelta, timezone
-    now = datetime.now(timezone(timedelta(hours=3)))
-    t = now.hour * 60 + now.minute
-    if t < 10 * 60 + 30:
-        return "Столовая откроется в 10:30. Приходите после 10:30, очередей пока не будет."
-    if t >= 15 * 60 + 45:
-        return "Сейчас обеды не отпускаются. Приходите завтра: столовая работает с 10:30 до 15:00."
-    if t >= 15 * 60:
-        return "Столовая уже закрыта. Пообедать можно в кафе у входа, оно работает до 15:45."
-
-    slot = t // 15 * 15
-
-    def load(prof, m):
-        return float(prof.get(f"{m // 60:02d}:{m % 60:02d}", 0))
-
-    q_now, c_now = load(prof_ct, slot), load(prof_ca, slot)
+def student_advice(p, queue_now, cafe_now):
+    """Совет студенту по текущему числу чеков за 15 минут и порогам правил (без привязки ко времени)."""
     r1, r2, r3 = p["r1_queue_min"], p["r2_cafe_max"], p["r3_cafe_stop"]
-
-    def wait_until_free():
-        for m in range(slot + 15, 15 * 60, 15):
-            if load(prof_ct, m) < r1:
-                return m - t
-        return None
-
-    if q_now >= r1:
-        wait = wait_until_free()
-        if c_now >= r3:
-            if wait:
-                return f"И столовая, и кафе сейчас заполнены. Подойдите в столовую примерно через {wait} мин, когда очередь спадёт."
+    if queue_now >= r1:
+        if cafe_now >= r3:
             return "И столовая, и кафе сейчас заполнены. Лучше подойти немного позже."
-        if c_now >= r2:
-            if wait:
-                return f"В столовой очередь, кафе тоже загружено. Подойдите в столовую примерно через {wait} мин."
+        if cafe_now >= r2:
             return "В столовой очередь, кафе тоже загружено. Лучше подойти немного позже."
         return "В столовой сейчас очередь. Лучше пообедать в кафе у входа, там пока свободно."
-
-    if c_now >= r2:
+    if cafe_now >= r2:
         return "Столовая сейчас свободна, а кафе уже заполнено. Лучше пообедать в столовой."
-    if load(prof_ct, slot + 15) >= r1 or load(prof_ct, slot + 30) >= r1:
-        return "Сейчас в столовой свободно, но скоро начнётся очередь. Лучше пообедать сейчас."
     return "Сейчас в столовой свободно, можно спокойно пообедать."
 
 
@@ -364,6 +479,24 @@ def vk_send(text, peer_id):
                                      "random_id": random.randint(1, 2**31 - 1)})
 
 
+CURRENT_FILE = DATA_DIR / "current_load.json"
+
+
+def save_current(queue, cafe):
+    import json
+    CURRENT_FILE.write_text(json.dumps({"queue": queue, "cafe": cafe}), encoding="utf-8")
+
+
+def load_current():
+    import json
+    if not CURRENT_FILE.exists():
+        return None
+    try:
+        return json.loads(CURRENT_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
 def build_rules(p):
     """Таблица правил для администратора: тексты строятся из параметров."""
     return pd.DataFrame([
@@ -404,6 +537,34 @@ def render_table(df):
 
 ct, ca, mm, pr = load_data()
 
+if st.session_state.get("_role") == "student":
+    components.html("<script>(function(){})();</script>", height=0)
+    st.markdown('<div class="brand">Умный фуд-хаб</div><div class="line"></div>', unsafe_allow_html=True)
+    _outer = st.columns([1, 3, 1])
+    with _outer[1]:
+        _qcol, _icol = st.columns([1, 1.1], gap="large")
+        with _qcol:
+            _qr_path = DATA_DIR / "qr.jpg"
+            if _qr_path.exists():
+                st.image(str(_qr_path), width=300)
+            else:
+                st.warning("Файл qr.jpg не найден в папке проекта.")
+        with _icol:
+            st.markdown("""
+<div class="qr-help">
+  <div class="qr-title">Инструкция:</div>
+  <ol>
+    <li>Перейти по QR-коду</li>
+    <li>Отправить сообщение сообществу, чтобы бот мог вам писать</li>
+  </ol>
+</div>
+""", unsafe_allow_html=True)
+    _, mid, _ = st.columns([1, 1, 1])
+    with mid:
+        st.button("Сменить роль", key="btn_role_student", on_click=_reset_role, use_container_width=True)
+    st.stop()
+
+
 if "view" not in st.session_state:
     st.session_state.view = VIEWS[0]
 if st.query_params.get("view") == "rules" and not st.session_state.get("_rules_opened"):
@@ -439,180 +600,178 @@ html, body {{background:#000 !important;}}
 </style>
 """, unsafe_allow_html=True)
 
+# ---------- верхняя панель: настоящие кнопки Streamlit, закреплены в углах (нажимаются без перезагрузки) ----------
+def _go_rules():
+    st.session_state.view = VIEWS[5]
+
+
+def _go_menu():
+    st.session_state.view = VIEWS[0]
+
+
+with st.container(key="tb_left"):
+    st.button("Выйти в меню", key="nav_exit", on_click=_reset_role)
+with st.container(key="tb_right"):
+    if st.session_state.view == VIEWS[5]:
+        st.button("Назад", key="nav_back", on_click=_go_menu)
+    else:
+        st.button("Отправка VK (demo)", key="nav_vk", on_click=_go_rules)
+
 st.markdown('<div class="brand">Умный фуд-хаб</div><div class="line"></div>', unsafe_allow_html=True)
 
 if st.session_state.view != VIEWS[5]:
-    _, b1, b2, b3, b4, b5, _ = st.columns([0.2, 2.4, 2.2, 2.4, 2.2, 2.4, 0.2], gap="small")
+    _, b1, b2, _ = st.columns([1.2, 2, 2, 1.2], gap="small")
     with b1:
-        st.button(VIEWS[0], key="btn_ts", on_click=set_view, args=(VIEWS[0],),
+        st.button(VIEWS[0], key="btn_calc_main", on_click=set_view, args=(VIEWS[0],),
                   type="primary" if st.session_state.view == VIEWS[0] else "secondary", use_container_width=True)
     with b2:
-        st.button(VIEWS[1], key="btn_hm", on_click=set_view, args=(VIEWS[1],),
-                  type="primary" if st.session_state.view == VIEWS[1] else "secondary", use_container_width=True)
-    with b3:
-        st.button(VIEWS[3], key="btn_calc", on_click=set_view, args=(VIEWS[3],),
-                  type="primary" if st.session_state.view == VIEWS[3] else "secondary", use_container_width=True)
-    with b4:
-        st.button(VIEWS[2], key="btn_sub", on_click=set_view, args=(VIEWS[2],),
-                  type="primary" if st.session_state.view == VIEWS[2] else "secondary", use_container_width=True)
-    with b5:
         st.button(VIEWS[4], key="btn_rec", on_click=set_view, args=(VIEWS[4],),
                   type="primary" if st.session_state.view == VIEWS[4] else "secondary", use_container_width=True)
 view = st.session_state.view
-# ---------- верхний правый угол: «Отправка в MAX (demo)» или «Выйти в меню» на вкладке правил ----------
-_max_html = """
-<script>
-(function () {
-  const win = window.parent, doc = win.document;
-  const mode = "__MODE__";
-  let style = doc.getElementById('max-btn-style');
-  if (!style) {
-    style = doc.createElement('style');
-    style.id = 'max-btn-style';
-    style.textContent = `
-      #max-btn {position:fixed; top:10px; right:14px; z-index:100000; padding:10px 20px; border-radius:999px;
-        color:#FFFFFF; text-decoration:none; font-family:'Montserrat','Segoe UI',sans-serif; font-size:12px;
-        font-weight:500; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; cursor:pointer;
-        transition:transform .25s ease, box-shadow .25s ease;}
-      #max-btn.max-mode {background:linear-gradient(120deg,#7B2FF7,#F107A3,#FF6FD8,#7B2FF7); background-size:300% 300%;
-        animation:maxFlow 5s ease infinite; box-shadow:0 6px 22px rgba(241,7,163,.45); border:none;}
-      #max-btn.exit-mode {background:linear-gradient(#000000,#000000) padding-box,
-        linear-gradient(120deg,#FFFFFF,#6E6E6E,#FFFFFF,#6E6E6E) border-box; background-size:100% 100%, 300% 300%;
-        border:2px solid transparent; animation:exitFlow 4s ease infinite; box-shadow:0 6px 20px rgba(255,255,255,.12);}
-      #max-btn {text-align:center; line-height:1.25;}
-      #max-btn .max-sub {display:block; font-size:10px; letter-spacing:.2em; margin-top:2px;}
-      #max-btn:hover {transform:translateY(-2px);}
-      #max-btn.max-mode:hover {box-shadow:0 8px 30px rgba(241,7,163,.7);}
-      #max-btn.exit-mode:hover {box-shadow:0 8px 26px rgba(255,255,255,.35);}
-      @keyframes maxFlow {0% {background-position:0% 50%;} 50% {background-position:100% 50%;} 100% {background-position:0% 50%;}}
-      @keyframes exitFlow {0% {background-position:0% 0%, 0% 50%;} 50% {background-position:0% 0%, 100% 50%;} 100% {background-position:0% 0%, 0% 50%;}}`;
-    doc.head.appendChild(style);
-  }
-  let a = doc.getElementById('max-btn');
-  if (!a) {
-    a = doc.createElement('a');
-    a.id = 'max-btn';
-    a.target = '_self';
-    doc.body.appendChild(a);
-  }
-  if (mode === 'rules') {
-    a.innerHTML = 'Выйти в меню';
-    a.href = win.location.pathname;
-    a.className = 'exit-mode';
-  } else {
-    a.innerHTML = 'Отправка VK<span class="max-sub">(demo)</span>';
-    a.href = win.location.pathname + '?view=rules';
-    a.className = 'max-mode';
-  }
-})();
-</script>
-"""
-components.html(_max_html.replace("__MODE__", "rules" if view == VIEWS[5] else "menu"), height=0)
 
 
 if view == VIEWS[0]:
-    st.markdown('<div class="hero">Поток по 15-минутным интервалам<span>Столовая и кафе</span></div>', unsafe_allow_html=True)
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=profile15(ct).index, y=profile15(ct).values, name="Столовая",
-                             mode="lines", line=dict(color="#7FB2FF", width=3),
-                             fill="tozeroy", fillcolor="rgba(127,178,255,0.12)"))
-    fig.add_trace(go.Scatter(x=profile15(ca).index, y=profile15(ca).values, name="Кафе",
-                             mode="lines", line=dict(color="#FFB020", width=3),
-                             fill="tozeroy", fillcolor="rgba(255,176,32,0.10)"))
-    fig.update_layout(
-        template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Montserrat", color="#BBBBBB"), height=460,
-        margin=dict(l=10, r=10, t=10, b=10),
-        legend=dict(orientation="h", y=1.08, x=0.5, xanchor="center", bgcolor="rgba(0,0,0,0)"),
-        xaxis=dict(showgrid=False, tickangle=-45, color="#777"),
-        yaxis=dict(gridcolor="#161616", zeroline=False, color="#777"),
-    )
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    if "calc_sub" not in st.session_state:
+        st.session_state.calc_sub = "ts"
 
-elif view == VIEWS[1]:
-    st.markdown('<div class="hero">Тепловая карта загруженности<span>По дням недели и времени</span></div>', unsafe_allow_html=True)
-    left, right = st.columns(2)
-    with left:
-        st.markdown('<div class="sub">Столовая</div>', unsafe_allow_html=True)
-        st.plotly_chart(heat_fig(heat30(ct), [[0, "#000000"], [0.5, "#1F4E9C"], [1, "#7FB2FF"]]),
-                        use_container_width=True, config={"displayModeBar": False})
-    with right:
-        st.markdown('<div class="sub">Кафе</div>', unsafe_allow_html=True)
-        st.plotly_chart(heat_fig(heat30(ca), [[0, "#000000"], [0.5, "#9C5A00"], [1, "#FFB020"]]),
-                        use_container_width=True, config={"displayModeBar": False})
+    def _set_sub(k):
+        st.session_state.calc_sub = k
 
-elif view == VIEWS[2]:
-    st.markdown('<div class="hero">Топ блюд-заменителей<span>Сила замещения после учёта дневного трафика</span></div>', unsafe_allow_html=True)
-    sub = substitution_table(ct, ca, mm)
-    ordered = sub.sort_values("Замещение (очищенная связь)", ascending=False)
-    strength = -ordered["Замещение (очищенная связь)"]
-    fig = go.Figure(go.Bar(
-        x=ordered["Замещение (очищенная связь)"], y=ordered["Аналог в кафе"], orientation="h",
-        marker=dict(color=strength, colorscale=[[0, "#2a2a2a"], [0.5, "#7FB2FF"], [1, "#FFB020"]],
-                    cmin=-0.1, cmax=0.5, line=dict(width=0)),
-        text=[f"{v:.2f}" for v in ordered["Замещение (очищенная связь)"]], textposition="outside",
-        textfont=dict(size=14, color="#FFFFFF", family="Montserrat"),
-        customdata=ordered["Блюдо столовой"],
-        hovertemplate="%{y}<br>Блюдо столовой: %{customdata}<br>Сила: %{x:.2f}<extra></extra>",
-    ))
-    fig.update_layout(
-        template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Montserrat", color="#BBBBBB"), height=380,
-        margin=dict(l=10, r=40, t=10, b=10), bargap=0.45,
-        xaxis=dict(range=[-0.7, 0.3], zeroline=True, zerolinecolor="#555", showgrid=False, color="#777"),
-        yaxis=dict(showgrid=False, color="#FFFFFF", tickfont=dict(size=14, color="#FFFFFF", family="Montserrat"), automargin=True),
-    )
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    _sub = st.session_state.calc_sub
+    _cols = st.columns([1, 2.2, 0.08, 2.2, 0.08, 2.2, 0.08, 2.6, 1], gap="small")
+    _items = [(1, "ts", "Временные ряды"), (3, "hm", "Тепловая карта"),
+              (5, "sub", "Блюда-заменители"), (7, "tbl", "Таблицы и показатели")]
+    for _pos, _k, _label in _items:
+        with _cols[_pos]:
+            with st.container(key=f"subtab_{_k}"):
+                st.button(_label, key=f"sub_{_k}", on_click=_set_sub, args=(_k,),
+                          type="primary" if _sub == _k else "secondary", use_container_width=True)
+    for _pos in (2, 4, 6):
+        with _cols[_pos]:
+            st.markdown('<div style="width:2px;height:40px;background:#FFFFFF;margin:0 auto;"></div>', unsafe_allow_html=True)
+    if _sub == "ts":
+        st.markdown('<div class="hero">Поток по 15-минутным интервалам<span>Столовая и кафе</span></div>', unsafe_allow_html=True)
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=profile15(ct).index, y=profile15(ct).values, name="Столовая",
+                                 mode="lines", line=dict(color="#7FB2FF", width=3),
+                                 fill="tozeroy", fillcolor="rgba(127,178,255,0.12)"))
+        fig.add_trace(go.Scatter(x=profile15(ca).index, y=profile15(ca).values, name="Кафе",
+                                 mode="lines", line=dict(color="#FFB020", width=3),
+                                 fill="tozeroy", fillcolor="rgba(255,176,32,0.10)"))
+        fig.update_layout(
+            template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(family="Montserrat", color="#BBBBBB"), height=460,
+            margin=dict(l=10, r=10, t=10, b=10),
+            legend=dict(orientation="h", y=1.08, x=0.5, xanchor="center", bgcolor="rgba(0,0,0,0)"),
+            xaxis=dict(showgrid=False, tickangle=-45, color="#777"),
+            yaxis=dict(gridcolor="#161616", zeroline=False, color="#777"),
+        )
+        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    if _sub == "hm":
+        st.markdown('<div class="hero">Тепловая карта загруженности<span>По дням недели и времени</span></div>', unsafe_allow_html=True)
+        left, right = st.columns(2)
+        with left:
+            st.markdown('<div class="sub">Столовая</div>', unsafe_allow_html=True)
+            st.plotly_chart(heat_fig(heat30(ct), [[0, "#000000"], [0.5, "#1F4E9C"], [1, "#7FB2FF"]]),
+                            use_container_width=True, config={"displayModeBar": False})
+        with right:
+            st.markdown('<div class="sub">Кафе</div>', unsafe_allow_html=True)
+            st.plotly_chart(heat_fig(heat30(ca), [[0, "#000000"], [0.5, "#9C5A00"], [1, "#FFB020"]]),
+                            use_container_width=True, config={"displayModeBar": False})
+    if _sub == "sub":
+        st.markdown('<div class="hero">Топ блюд-заменителей<span>Сила замещения после учёта дневного трафика</span></div>', unsafe_allow_html=True)
+        sub = substitution_table(ct, ca, mm)
+        ordered = sub.sort_values("Замещение (очищенная связь)", ascending=False)
+        strength = -ordered["Замещение (очищенная связь)"]
+        fig = go.Figure(go.Bar(
+            x=ordered["Замещение (очищенная связь)"], y=ordered["Аналог в кафе"], orientation="h",
+            marker=dict(color=strength, colorscale=[[0, "#2a2a2a"], [0.5, "#7FB2FF"], [1, "#FFB020"]],
+                        cmin=-0.1, cmax=0.5, line=dict(width=0)),
+            text=[f"{v:.2f}" for v in ordered["Замещение (очищенная связь)"]], textposition="outside",
+            textfont=dict(size=14, color="#FFFFFF", family="Montserrat"),
+            customdata=ordered["Блюдо столовой"],
+            hovertemplate="%{y}<br>Блюдо столовой: %{customdata}<br>Сила: %{x:.2f}<extra></extra>",
+        ))
+        fig.update_layout(
+            template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(family="Montserrat", color="#BBBBBB"), height=380,
+            margin=dict(l=10, r=40, t=10, b=10), bargap=0.45,
+            xaxis=dict(range=[-0.7, 0.3], zeroline=True, zerolinecolor="#555", showgrid=False, color="#777"),
+            yaxis=dict(showgrid=False, color="#FFFFFF", tickfont=dict(size=14, color="#FFFFFF", family="Montserrat"), automargin=True),
+        )
+        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
-    st.markdown('<div class="sub">Связь с загрузкой столовой</div>', unsafe_allow_html=True)
-    load_col = "Связь аналога с загрузкой столовой"
-    ord2 = sub.sort_values(load_col, ascending=True)
-    fig2 = go.Figure(go.Bar(
-        x=ord2[load_col], y=ord2["Аналог в кафе"], orientation="h",
-        marker=dict(color=ord2[load_col], colorscale=[[0, "#2a2a2a"], [0.5, "#7FB2FF"], [1, "#FFFFFF"]],
-                    cmin=-0.2, cmax=1, line=dict(width=0)),
-        text=[f"{v:.2f}" for v in ord2[load_col]], textposition="outside",
-        textfont=dict(size=14, color="#FFFFFF", family="Montserrat"),
-        customdata=ord2["Блюдо столовой"],
-        hovertemplate="%{y}<br>Блюдо столовой: %{customdata}<br>Связь с загрузкой: %{x:.2f}<extra></extra>",
-    ))
-    fig2.update_layout(
-        template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Montserrat", color="#BBBBBB"), height=380,
-        margin=dict(l=10, r=40, t=10, b=10), bargap=0.45,
-        xaxis=dict(range=[-0.3, 1.1], zeroline=True, zerolinecolor="#555", showgrid=False, color="#777"),
-        yaxis=dict(showgrid=False, color="#FFFFFF", tickfont=dict(size=14, color="#FFFFFF", family="Montserrat"), automargin=True),
-    )
-    st.plotly_chart(fig2, use_container_width=True, config={"displayModeBar": False})
-    st.markdown('<div style="text-align:center;color:#FFFFFF;opacity:.85;font-size:.85rem;">Высокая связь означает, что аналог покупают чаще в загруженные дни. Это общий спрос, а не замещение.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sub">Связь с загрузкой столовой</div>', unsafe_allow_html=True)
+        load_col = "Связь аналога с загрузкой столовой"
+        ord2 = sub.sort_values(load_col, ascending=True)
+        fig2 = go.Figure(go.Bar(
+            x=ord2[load_col], y=ord2["Аналог в кафе"], orientation="h",
+            marker=dict(color=ord2[load_col], colorscale=[[0, "#2a2a2a"], [0.5, "#7FB2FF"], [1, "#FFFFFF"]],
+                        cmin=-0.2, cmax=1, line=dict(width=0)),
+            text=[f"{v:.2f}" for v in ord2[load_col]], textposition="outside",
+            textfont=dict(size=14, color="#FFFFFF", family="Montserrat"),
+            customdata=ord2["Блюдо столовой"],
+            hovertemplate="%{y}<br>Блюдо столовой: %{customdata}<br>Связь с загрузкой: %{x:.2f}<extra></extra>",
+        ))
+        fig2.update_layout(
+            template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(family="Montserrat", color="#BBBBBB"), height=380,
+            margin=dict(l=10, r=40, t=10, b=10), bargap=0.45,
+            xaxis=dict(range=[-0.3, 1.1], zeroline=True, zerolinecolor="#555", showgrid=False, color="#777"),
+            yaxis=dict(showgrid=False, color="#FFFFFF", tickfont=dict(size=14, color="#FFFFFF", family="Montserrat"), automargin=True),
+        )
+        st.plotly_chart(fig2, use_container_width=True, config={"displayModeBar": False})
+        st.markdown('<div style="text-align:center;color:#FFFFFF;opacity:.85;font-size:.85rem;">Высокая связь означает, что аналог покупают чаще в загруженные дни. Это общий спрос, а не замещение.</div>', unsafe_allow_html=True)
+    if _sub == "tbl":
+        st.markdown('<div class="hero">Расчёты и сравнения<span>Средние, лаг, замещение</span></div>', unsafe_allow_html=True)
+        peak_svc, off_svc = service_compare(ct)
+        m = st.columns(4)
+        m[0].metric("Обслуживание в пике (мин)", peak_svc)
+        m[1].metric("Обслуживание вне пика (мин)", off_svc)
+        m[2].metric("Лаг пика кафе (мин)", f"{lag_table(ct, ca)['Лаг (мин)'].median():.0f}")
+        m[3].metric("Замещение: салат", f"{substitution_table(ct, ca, mm).iloc[-1]['Замещение (очищенная связь)']:.2f}", help="Сила связи от −1 до 1. Ниже нуля — когда в столовой покупают салат, в кафе его покупают меньше.")
+
+        st.markdown('<div class="sub">Средние по дням недели</div>', unsafe_allow_html=True)
+        render_table(averages_table(ct, ca))
+
+        st.markdown('<div class="sub">Лаг пика кафе по дням</div>', unsafe_allow_html=True)
+        render_table(lag_table(ct, ca))
+
+        st.markdown('<div class="sub">Замещение и связь с пиком</div>', unsafe_allow_html=True)
+        render_table(substitution_table(ct, ca, mm))
 
 elif view == VIEWS[5]:
     st.markdown('<div class="hero">Правила системы<span>Меняйте условия — таблица рекомендаций пересчитается</span></div>', unsafe_allow_html=True)
     p = load_rules()
     st.markdown('<div class="sub">Когда советовать кафе или столовую</div>', unsafe_allow_html=True)
-    c1, c2 = st.columns(2)
-    with c1:
-        p["r1_queue_min"] = st.number_input("Очередь в столовой, с которой советуем кафе (человек за 15 минут)", 1, 80, int(p["r1_queue_min"]), key="r1q")
-        p["r2_cafe_max"] = st.number_input("Кафе загружено, перестаём отправлять туда людей (человек за 15 минут)", 1, 80, int(p["r2_cafe_max"]), key="r2c")
-        p["r3_cafe_stop"] = st.number_input("Кафе переполнено, туда никого не направляем (человек за 15 минут)", 1, 80, int(p["r3_cafe_stop"]), key="r3c")
-    with c2:
-        p["r4_salad_min"] = st.number_input("Салатов в столовой за 15 минут, с которых предлагаем салат из кафе", 1, 30, int(p["r4_salad_min"]), key="r4s")
-        p["r4_offer_per_hour"] = st.number_input("Не больше предложений салата из кафе в час", 1, 30, int(p["r4_offer_per_hour"]), key="r4h")
-        p["r5_monday_push"] = st.text_input("Понедельник: время первого сообщения (ЧЧ:ММ)", str(p["r5_monday_push"]), key="r5t")
-    st.markdown('<div class="sub">Остатки и пятница</div>', unsafe_allow_html=True)
-    d1, d2 = st.columns(2)
-    with d1:
-        p["r6_time"] = st.text_input("Во сколько проверять остатки еды (ЧЧ:ММ)", str(p["r6_time"]), key="r6t")
-        p["r6_leftover_min"] = st.number_input("Скидка, если осталось не меньше порций", 1, 100, int(p["r6_leftover_min"]), key="r6l")
-        p["r6_discount_pct"] = st.number_input("Размер скидки на остатки, %", 0, 90, int(p["r6_discount_pct"]), key="r6d")
-    with d2:
-        p["r7_cut_min_pct"] = st.number_input("Пятница: готовить меньше, минимум %", 0, 90, int(p["r7_cut_min_pct"]), key="r7a")
-        p["r7_cut_max_pct"] = st.number_input("Пятница: готовить меньше, максимум %", 0, 90, int(p["r7_cut_max_pct"]), key="r7b")
+    st.markdown('<div style="color:#FFFFFF;opacity:.9;font-size:.9rem;margin-bottom:.6rem;">Каждое число — это количество покупок (чеков) за последние 15 минут. Примерно столько же человек. Чем больше число, тем позже срабатывает совет.</div>', unsafe_allow_html=True)
+    p["r1_queue_min"] = st.number_input(
+        "Очередь в столовой: от скольких человек советуем кафе", 1, 80, int(p["r1_queue_min"]), key="r1q",
+        help=f"Если в столовой за 15 минут покупок {int(p['r1_queue_min'])} или больше, студент получит совет пойти в кафе у входа. Поднимете число — совет будет позже, опустите — раньше.")
+    p["r2_cafe_max"] = st.number_input(
+        "Кафе загружено: от скольких перестаём направлять туда", 1, 80, int(p["r2_cafe_max"]), key="r2c",
+        help=f"Если в кафе за 15 минут покупок {int(p['r2_cafe_max'])} или больше, а в столовой очередь, совет меняется: идите в столовую, подойдите через несколько минут.")
+    p["r3_cafe_stop"] = st.number_input(
+        "Кафе переполнено: от скольких туда никого не направляем", 1, 80, int(p["r3_cafe_stop"]), key="r3c",
+        help=f"Если в кафе за 15 минут покупок {int(p['r3_cafe_stop'])} или больше, никого в кафе не направляем, даже если в столовой очередь.")
+    st.markdown(
+        f'<div style="color:#FFFFFF;font-size:.9rem;margin-top:.4rem;">Сейчас: советуем кафе, если в столовой за 15 минут от <b>{int(p["r1_queue_min"])}</b> покупок. '
+        f'Кафе считаем загруженным от <b>{int(p["r2_cafe_max"])}</b>, переполненным от <b>{int(p["r3_cafe_stop"])}</b>.</div>',
+        unsafe_allow_html=True)
+    st.markdown('<div class="sub">Текущая загрузка</div>', unsafe_allow_html=True)
+    q_now = st.number_input("Сейчас в столовой: покупок (чеков) за 15 минут", 0, 300, 12, key="q_now",
+        help="Введите число из кассы за последние 15 минут. По нему строится совет студенту.")
+    c_now = st.number_input("Сейчас в кафе: покупок (чеков) за 15 минут", 0, 300, 5, key="c_now",
+        help="Введите число из кассы кафе за последние 15 минут.")
+    save_current(int(q_now), int(c_now))
+    preview = student_advice(p, q_now, c_now)
+    st.markdown('<div style="color:#FFFFFF;opacity:.85;font-size:.85rem;margin-top:1.2rem;">Так будет выглядеть сообщение студентам. Оно меняется вместе с порогами и зависит от текущего времени.</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="glass" style="font-size:.95rem;color:#FFFFFF;">{preview}</div>', unsafe_allow_html=True)
     if st.button("Сохранить правила", key="save_rules"):
         old = load_rules()
         save_rules(p)
         changed = changes_text(old, p)
-        text = student_advice(p, profile15(ct), profile15(ca))
+        text = student_advice(p, q_now, c_now)
         if changed is None:
             st.info("Изменений нет, сообщение не отправлено.")
         else:
@@ -637,23 +796,6 @@ elif view == VIEWS[5]:
                 st.info("Пока никто не писал сообществу, поэтому отправлять некому. Попросите пользователей написать сообществу.")
     st.markdown('<div style="text-align:center;color:#FFFFFF;opacity:.85;font-size:.85rem;">Изменения правил отправляются всем, кто писал сообществу ВКонтакте.</div>', unsafe_allow_html=True)
 
-elif view == VIEWS[3]:
-    st.markdown('<div class="hero">Расчёты и сравнения<span>Средние, лаг, замещение</span></div>', unsafe_allow_html=True)
-    peak_svc, off_svc = service_compare(ct)
-    m = st.columns(4)
-    m[0].metric("Обслуживание в пике (мин)", peak_svc)
-    m[1].metric("Обслуживание вне пика (мин)", off_svc)
-    m[2].metric("Лаг пика кафе (мин)", f"{lag_table(ct, ca)['Лаг (мин)'].median():.0f}")
-    m[3].metric("Замещение: салат", f"{substitution_table(ct, ca, mm).iloc[-1]['Замещение (очищенная связь)']:.2f}", help="Сила связи от −1 до 1. Ниже нуля — когда в столовой покупают салат, в кафе его покупают меньше.")
-
-    st.markdown('<div class="sub">Средние по дням недели</div>', unsafe_allow_html=True)
-    render_table(averages_table(ct, ca))
-
-    st.markdown('<div class="sub">Лаг пика кафе по дням</div>', unsafe_allow_html=True)
-    render_table(lag_table(ct, ca))
-
-    st.markdown('<div class="sub">Замещение и связь с пиком</div>', unsafe_allow_html=True)
-    render_table(substitution_table(ct, ca, mm))
 elif view == VIEWS[4]:
     st.markdown('<div class="hero">Рекомендации администратору<span>Как сократить списания и очереди на неделю 30.11 – 04.12</span></div>', unsafe_allow_html=True)
 

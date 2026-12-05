@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin:0; padding:0; background:transparent; overflow:hidden;
+    font-family:'Montserrat','Segoe UI',sans-serif; }
+  .bar { display:flex; justify-content:space-between; align-items:flex-start; height:52px; padding:0; }
+  button { box-sizing:border-box; width:210px; height:40px; display:flex; align-items:center; justify-content:center;
+    background:#000000; color:#FFFFFF; border:1px solid #FFFFFF; border-radius:999px; margin:0; padding:0;
+    font-family:inherit; font-size:12px; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+    cursor:pointer; white-space:nowrap; transition:transform .25s ease, box-shadow .25s ease; }
+  button:hover { transform:translateY(-2px); box-shadow:0 0 26px 6px rgba(255,255,255,.55); }
+  button:focus { outline:none; }
+  #left { margin-left:12px; margin-top:6px; }
+  #right { margin-right:12px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="left">Выйти в меню</button>
+  <button id="right">Отправка VK (demo)</button>
+</div>
+<script>
+(function () {
+  // закрепляем сам фрейм компонента вверху страницы на всю ширину
+  try {
+    const f = window.frameElement;
+    if (f) {
+      f.style.position = 'fixed';
+      f.style.top = '0px';
+      f.style.left = '0px';
+      f.style.width = '100vw';
+      f.style.height = '52px';
+      f.style.zIndex = '100000';
+      f.style.border = '0';
+    }
+  } catch (e) {}
+
+  const leftBtn = document.getElementById('left');
+  const rightBtn = document.getElementById('right');
+  let mode = 'menu';
+
+  function send(action) {
+    window.parent.postMessage({
+      isStreamlitMessage: true, type: 'streamlit:setComponentValue',
+      value: { action: action, nonce: Date.now() }, dataType: 'json'
+    }, '*');
+  }
+
+  leftBtn.addEventListener('click', function () { send('exit'); });
+  rightBtn.addEventListener('click', function () { send(mode === 'rules' ? 'menu' : 'vk'); });
+
+  window.addEventListener('message', function (e) {
+    const d = e.data;
+    if (!d || d.type !== 'streamlit:render') return;
+    mode = (d.args && d.args.mode) || 'menu';
+    rightBtn.textContent = mode === 'rules' ? 'Назад' : 'Отправка VK (demo)';
+  });
+
+  window.parent.postMessage({ isStreamlitMessage: true, type: 'streamlit:componentReady', apiVersion: 1 }, '*');
+  window.parent.postMessage({ isStreamlitMessage: true, type: 'streamlit:setFrameHeight', height: 52 }, '*');
+})();
+</script>
+</body>
+</html>
