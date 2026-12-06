@@ -22,8 +22,9 @@ st.set_page_config(page_title="Умный фуд-хаб", layout="wide")
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;500&display=swap');
-html, body, .stApp, [class*="css"] {background:#000 !important; color:#EDEDED; font-family:'Montserrat', 'Segoe UI', sans-serif;}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;400&display=swap');
+html, body, .stApp, [class*="css"] {background:#000 !important; color:#EDEDED; font-family:'Inter', 'Segoe UI', sans-serif;}
 header[data-testid="stHeader"], [data-testid="stDecoration"], [data-testid="stToolbar"], [data-testid="stStatusWidget"] {display:none !important;}
 .block-container {padding-top:0.2rem; padding-bottom:0 !important; max-width:1240px;}
 [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {display:none !important; height:0 !important; padding:0 !important;}
@@ -45,7 +46,7 @@ div[data-baseweb="tab-highlight"], div[role="tablist"] + div > div {background-c
 .main-svg .bg {fill:transparent !important;}
 /* разделы «Расчёты»: обычный текст, кликабельный, выбранный подчёркнут */
 .st-key-subtab_ts button, .st-key-subtab_hm button, .st-key-subtab_sub button, .st-key-subtab_tbl button {background:transparent !important; border:none !important; box-shadow:none !important; color:#FFFFFF !important; padding:6px 4px !important; min-height:auto !important; height:auto !important; width:100% !important; transform:none !important;}
-.st-key-subtab_ts button p, .st-key-subtab_hm button p, .st-key-subtab_sub button p, .st-key-subtab_tbl button p {color:#FFFFFF !important; font-size:1.08rem !important; font-weight:400 !important; letter-spacing:.08em !important; margin:0 !important;}
+.st-key-subtab_ts button p, .st-key-subtab_hm button p, .st-key-subtab_sub button p, .st-key-subtab_tbl button p {color:#FFFFFF !important; font-size:.95rem !important; font-weight:400 !important; letter-spacing:.06em !important; margin:0 !important; white-space:nowrap !important;}
 .st-key-subtab_ts button, .st-key-subtab_hm button, .st-key-subtab_sub button, .st-key-subtab_tbl button:hover {text-shadow:0 0 14px rgba(255,255,255,.7);}
 .st-key-subtab_ts button[kind="primary"], .st-key-subtab_hm button[kind="primary"], .st-key-subtab_sub button[kind="primary"], .st-key-subtab_tbl button[kind="primary"] {background:transparent !important; border:none !important; box-shadow:none !important;}
 .st-key-subtab_ts button[kind="primary"] p, .st-key-subtab_hm button[kind="primary"] p, .st-key-subtab_sub button[kind="primary"] p, .st-key-subtab_tbl button[kind="primary"] p {font-weight:600 !important; text-decoration:underline; text-underline-offset:8px; text-decoration-thickness:2px;}
@@ -53,16 +54,40 @@ div[data-baseweb="tab-highlight"], div[role="tablist"] + div > div {background-c
 .qr-help .qr-title {font-weight:500; letter-spacing:.16em; text-transform:uppercase; margin-bottom:.6rem;}
 .qr-help ol {padding-left:1.3rem; margin:0;}
 [data-testid="stImage"] img {border-radius:18px; border:1px solid rgba(255,255,255,.8); box-shadow:0 0 30px 6px rgba(255,255,255,.22); padding:12px; background:#FFFFFF;}
+/* оформление «liquid glass»: полупрозрачные стеклянные панели с размытием и бликом */
+:where(div[data-testid="stButton"]) button {background:rgba(255,255,255,.08) !important; -webkit-backdrop-filter:blur(18px) saturate(170%); backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid rgba(255,255,255,.38) !important; border-radius:18px !important; color:#FFFFFF !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.35) !important;
+  transition:transform .25s ease, box-shadow .25s ease, background .25s ease !important;}
+:where(div[data-testid="stButton"]) button:hover {background:rgba(255,255,255,.16) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 12px 36px rgba(0,0,0,.4), 0 0 24px rgba(255,255,255,.25) !important; transform:translateY(-2px);}
+:where(div[data-testid="stButton"]) button[kind="primary"] {background:rgba(255,255,255,.2) !important;}
+div[data-testid="stMetric"] {background:rgba(255,255,255,.06) !important; -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.3) !important; border-radius:18px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 10px 30px rgba(0,0,0,.3) !important;}
+div[data-testid="stAlert"] {background:rgba(255,255,255,.07) !important; border:1px solid rgba(255,255,255,.3) !important; border-radius:16px !important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%); color:#FFFFFF !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 10px 30px rgba(0,0,0,.3) !important;}
+div[data-baseweb="input"] {background:rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.3) !important; border-radius:14px !important;
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); box-shadow:inset 0 1px 0 rgba(255,255,255,.25) !important;}
+div[data-baseweb="input"] input {background:transparent !important; color:#FFFFFF !important;}
+[data-testid="stPlotlyChart"] {background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.14); border-radius:20px; padding:10px 6px;
+  -webkit-backdrop-filter:blur(14px) saturate(150%); backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 12px 36px rgba(0,0,0,.35);}
+/* единый шрифт сайта */
+.stApp, .stApp p, .stApp span, .stApp div, .stApp label, .stApp button, .stApp input, .stApp textarea,
+.stApp td, .stApp th, .stApp li, .stApp a, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {font-family:'Inter','Segoe UI',sans-serif !important;}
+.brand, .hero, .intro-title {font-family:'Unbounded','Inter',sans-serif !important;}
 .brand {text-align:center; font-weight:200; font-size:3.2rem; letter-spacing:.22em; margin:4.2rem 0 1.6rem 0; text-transform:uppercase;}
-.line {width:92vw; height:4px; margin:0 0 1.8rem calc(50% - 46vw); border-radius:4px; background:#FFFFFF; opacity:1; box-shadow:0 0 18px 4px rgba(255,255,255,.8);}
+.line {width:92vw; height:1.5px; margin:0 0 1.8rem calc(50% - 46vw); border-radius:2px; background:#FFFFFF; opacity:1; box-shadow:0 0 8px 1px rgba(255,255,255,.5);}
 .hero {text-align:center; font-weight:300; font-size:1.6rem; letter-spacing:.12em; margin:0 0 1.6rem 0;}
 .hero span {display:block; font-size:.75rem; font-weight:400; letter-spacing:.3em; color:#FFFFFF; opacity:1; margin-top:.6rem; text-transform:uppercase;}
 .sub {display:flex; align-items:center; justify-content:center; gap:.9rem; text-align:center; font-weight:500; letter-spacing:.22em; text-transform:uppercase; font-size:.9rem; color:#FFFFFF; opacity:.95; text-shadow:0 0 12px rgba(255,255,255,.25); margin:1.6rem 0 .6rem 0;}
 .sub::before, .sub::after {content:""; width:2px; height:1.1em; background:#FFFFFF; border-radius:2px; opacity:.85;}
 .glass {background:rgba(255,255,255,.07); -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%); border:1px solid rgba(255,255,255,.4); border-radius:18px; padding:6px 10px; margin:.4rem 0 1rem 0; overflow-x:auto; box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 10px 36px rgba(0,0,0,.45);}
-.rules-tbl {width:100%; border-collapse:collapse; font-size:.86rem; color:#FFFFFF; font-family:'Montserrat', sans-serif;}
-.rules-tbl th {text-align:left; font-weight:500; letter-spacing:.12em; text-transform:uppercase; font-size:.72rem; color:#E6E6E6; padding:10px 14px; border-bottom:1px solid rgba(255,255,255,.6); border-right:1px solid rgba(255,255,255,.22);}
-.rules-tbl td {padding:11px 14px; border-bottom:1px solid rgba(255,255,255,.35); border-right:1px solid rgba(255,255,255,.18); vertical-align:top; line-height:1.45; white-space:normal; word-break:normal;}
+.rules-tbl {width:100%; border-collapse:collapse; font-size:.86rem; color:#FFFFFF; font-family:'Inter', sans-serif;}
+.rules-tbl th {text-align:left; font-weight:500; letter-spacing:.12em; text-transform:uppercase; font-size:.72rem; color:#E6E6E6; padding:10px 14px; border-bottom:1px solid rgba(255,255,255,.12); border-right:1px solid rgba(255,255,255,.04);}
+.rules-tbl td {padding:11px 14px; border-bottom:1px solid rgba(255,255,255,.06); border-right:1px solid rgba(255,255,255,.02); vertical-align:top; line-height:1.45; white-space:normal; word-break:normal;}
 .rules-tbl tr:hover td {background:rgba(255,255,255,.04);}
 div[data-testid="stMetric"] {border:1px solid rgba(255,255,255,.22); border-radius:10px; padding:14px 18px; background:rgba(255,255,255,.02); transition:border-color .3s ease, background .3s ease;}
 div[data-testid="stMetric"]:hover {border-color:rgba(255,255,255,.55); background:rgba(255,255,255,.05);}
@@ -71,8 +96,8 @@ div[data-testid="stMetric"]:hover {border-color:rgba(255,255,255,.55); backgroun
 .block-container {animation:pageFade .5s ease-out both;}
 
 /* кнопки переключения видов: компактные, квадрат, чёрно-белый градиент, текст всегда читается */
-div[data-testid="stButton"] button {border:1px solid #FFFFFF; border-radius:4px; background:#000; color:#FFFFFF; font-family:'Montserrat', sans-serif; font-weight:300; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; padding:8px 8px; min-height:40px; width:100%; overflow:visible; white-space:nowrap; transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease;}
-div[data-testid="stButton"] button p {white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important; color:#FFFFFF !important; font-family:'Montserrat', sans-serif; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; margin:0; mix-blend-mode:difference;}
+div[data-testid="stButton"] button {border:1px solid #FFFFFF; border-radius:4px; background:#000; color:#FFFFFF; font-family:'Inter', sans-serif; font-weight:300; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; padding:8px 8px; min-height:40px; width:100%; overflow:visible; white-space:nowrap; transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease;}
+div[data-testid="stButton"] button p {white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important; color:#FFFFFF !important; font-family:'Inter', sans-serif; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; margin:0; mix-blend-mode:difference;}
 div[data-testid="stButton"] button:hover, div[data-testid="stButton"] button[kind="primary"], div[data-testid="stButton"] button[data-testid="stBaseButton-primary"] {background:#000; color:#FFFFFF; font-weight:500;}
 div[data-testid="stButton"] button[kind="primary"], div[data-testid="stButton"] button[data-testid="stBaseButton-primary"] {border-color:#FFFFFF; box-shadow:0 0 18px 3px rgba(255,255,255,.4);}
 div[data-testid="stButton"] button:hover {transform:translateY(-2px); border-color:#FFFFFF; box-shadow:0 0 34px 10px rgba(255,255,255,.85), 0 0 110px 30px rgba(255,255,255,.35);}
@@ -84,6 +109,67 @@ div[data-testid="stMetricValue"] {font-weight:300;}
 
 
 # ---------- стартовый экран: выбор роли и вход администратора ----------
+# ---------- индикатор прокрутки: тонкая полоска справа, ниже верхних кнопок, плавное движение ----------
+components.html("""
+<script>
+(function () {
+  const win = window.parent, doc = win.document;
+  if (win.__scrollRail) return;
+  win.__scrollRail = true;
+  const style = doc.createElement('style');
+  style.textContent = `
+    html, body, [data-testid="stMain"], section.main, [data-testid="stAppViewContainer"] {scrollbar-width:none !important;}
+    html::-webkit-scrollbar, body::-webkit-scrollbar, [data-testid="stMain"]::-webkit-scrollbar,
+    section.main::-webkit-scrollbar, [data-testid="stAppViewContainer"]::-webkit-scrollbar {width:0 !important; height:0 !important; display:none !important;}
+    #scroll-rail {position:fixed; right:10px; top:76px; bottom:24px; width:4px; border-radius:4px;
+      background:rgba(255,255,255,.10); z-index:999; pointer-events:none; display:none;}
+    #scroll-thumb {position:absolute; left:0; right:0; top:0; height:30px; border-radius:4px;
+      background:linear-gradient(180deg,#FFFFFF,#8A8A8A); box-shadow:0 0 10px rgba(255,255,255,.4);}`;
+  doc.head.appendChild(style);
+  const rail = doc.createElement('div'); rail.id = 'scroll-rail';
+  const thumb = doc.createElement('div'); thumb.id = 'scroll-thumb';
+  rail.appendChild(thumb); doc.body.appendChild(rail);
+
+  let active = null;
+  let curTop = 0, curH = 30, tgtTop = 0, tgtH = 30, shown = false;
+
+  function scroller() {
+    if (active && active.isConnected && active.scrollHeight > active.clientHeight + 4) return active;
+    const cands = [doc.querySelector('[data-testid="stMain"]'), doc.querySelector('section.main'), doc.scrollingElement];
+    return cands.find(el => el && el.scrollHeight > el.clientHeight + 4) || doc.scrollingElement;
+  }
+
+  function measure() {
+    const el = scroller();
+    const max = el.scrollHeight - el.clientHeight;
+    if (max <= 4) { shown = false; rail.style.display = 'none'; return; }
+    if (!shown) { shown = true; rail.style.display = 'block'; }
+    const h = rail.clientHeight;
+    tgtH = Math.max(28, h * el.clientHeight / el.scrollHeight);
+    const ratio = Math.min(1, Math.max(0, el.scrollTop / max));
+    tgtTop = (h - tgtH) * ratio;
+  }
+
+  function frame() {
+    curTop += (tgtTop - curTop) * 0.16;
+    curH += (tgtH - curH) * 0.16;
+    thumb.style.top = curTop + 'px';
+    thumb.style.height = curH + 'px';
+    requestAnimationFrame(frame);
+  }
+
+  doc.addEventListener('scroll', function (e) {
+    active = (e.target === doc || e.target === doc.documentElement || e.target === doc.body) ? doc.scrollingElement : e.target;
+    measure();
+  }, true);
+  win.addEventListener('resize', measure);
+  setInterval(measure, 250);
+  measure();
+  requestAnimationFrame(frame);
+})();
+</script>
+""", height=0)
+
 def _read_secret(name):
     value = os.environ.get(name, "")
     if not value:
@@ -247,7 +333,7 @@ def heat_fig(m, scale):
     ))
     fig.update_layout(
         template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Montserrat", color="#BBBBBB"), height=340,
+        font=dict(family="Inter", color="#BBBBBB"), height=340,
         margin=dict(l=10, r=10, t=10, b=10),
         xaxis=dict(showgrid=False, tickangle=-45, color="#777"),
         yaxis=dict(showgrid=False, autorange="reversed", color="#777"),
@@ -482,9 +568,9 @@ def vk_send(text, peer_id):
 CURRENT_FILE = DATA_DIR / "current_load.json"
 
 
-def save_current(queue, cafe):
+def save_current(queue, cafe, cafe2=None):
     import json
-    CURRENT_FILE.write_text(json.dumps({"queue": queue, "cafe": cafe}), encoding="utf-8")
+    CURRENT_FILE.write_text(json.dumps({"queue": queue, "cafe": cafe, "cafe2": cafe2}), encoding="utf-8")
 
 
 def load_current():
@@ -559,6 +645,123 @@ if st.session_state.get("_role") == "student":
   </ol>
 </div>
 """, unsafe_allow_html=True)
+    import json as _json
+    _places_file = DATA_DIR / "places.json"
+    try:
+        _places = _json.loads(_places_file.read_text(encoding="utf-8")) if _places_file.exists() else {}
+    except Exception:
+        _places = {}
+    _items = [p for p in _places.get("places", []) if p.get("lat") is not None and p.get("lon") is not None]
+    if _items:
+        import plotly.graph_objects as go
+        _rules = load_rules()
+        _cur = load_current() or {}
+        _WHITE, _ORANGE, _RED = [255, 255, 255], [255, 176, 32], [255, 77, 77]
+        _LEGEND = {"свободно": "#4ADE80", "загружено": "#FFB020", "очередь": "#FF4D4D"}
+
+        def _level(p, value):
+            if value is None:
+                return "нет данных", [160, 160, 160]
+            if p.get("type") == "cafeteria":
+                return ("очередь", _RED) if value >= _rules["r1_queue_min"] else ("свободно", _WHITE)
+            if value >= _rules["r3_cafe_stop"]:
+                return "перегружено", _RED
+            if value >= _rules["r2_cafe_max"]:
+                return "загружено", _ORANGE
+            return "свободно", _WHITE
+
+        _rows = []
+        for p in _items:
+            _value = _cur.get(p.get("load_key", "queue" if p.get("type") == "cafeteria" else "cafe"))
+            _lvl, _color = _level(p, _value)
+            _rows.append({"name": p["name"], "lat": float(p["lat"]), "lon": float(p["lon"]), "color": _color,
+                          "label": f"{p['name']}: {_lvl}" + (f" ({_value})" if _value is not None else "")})
+
+        st.markdown('<div style="text-align:center;color:#FFFFFF;margin-top:1.6rem;font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;">Столовая и кафе на карте</div>', unsafe_allow_html=True)
+        import json as _json_map
+        _mk = [{"lat": r["lat"], "lon": r["lon"], "label": r["label"],
+                "color": "#%02x%02x%02x" % tuple(r["color"])} for r in _rows]
+        _clat = sum(r["lat"] for r in _rows) / len(_rows)
+        _clon = sum(r["lon"] for r in _rows) / len(_rows)
+        _leaf_html = """<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.2.1/ol.css"/>
+<style>
+  html, body { margin:0; background:transparent; }
+  #map { height:460px; border-radius:22px; overflow:hidden; background:#0b0b0b;
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 16px 44px rgba(0,0,0,.5); }
+  .ol-layer:first-child { filter: invert(100%) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
+  .fh-label { background:rgba(18,18,18,.55); color:#FFFFFF; border:1px solid rgba(255,255,255,.4);
+    border-radius:999px; font-family:Inter,Segoe UI,sans-serif; font-size:13px; font-weight:500;
+    padding:5px 13px; letter-spacing:.02em; white-space:nowrap; pointer-events:none;
+    -webkit-backdrop-filter:blur(12px) saturate(160%); backdrop-filter:blur(12px) saturate(160%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px rgba(0,0,0,.45); }
+  .ol-zoom { top:12px; left:12px; }
+  .ol-zoom button { width:34px; height:34px; margin:3px; border-radius:12px !important;
+    background:rgba(255,255,255,.10) !important; color:#FFFFFF !important; font-size:18px;
+    border:1px solid rgba(255,255,255,.35) !important;
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(0,0,0,.35); }
+  .ol-zoom button:hover { background:rgba(255,255,255,.22) !important; }
+  .ol-attribution { background:rgba(0,0,0,.45) !important; color:#AAAAAA !important; font-size:10px;
+    border-radius:10px 0 0 0; padding:2px 8px; }
+  .ol-attribution a { color:#CCCCCC !important; }
+</style></head><body>
+<div id="map"></div>
+<script src="https://cdn.jsdelivr.net/npm/ol@10.2.1/dist/ol.js"></script>
+<script>
+  var pts = __DATA__;
+  function withAlpha(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  var features = pts.map(function (p) {
+    var f = new ol.Feature({ geometry: new ol.geom.Point(ol.proj.fromLonLat([p.lon, p.lat])) });
+    f.set('color', p.color);
+    return f;
+  });
+  var vectorLayer = new ol.layer.Vector({
+    source: new ol.source.Vector({ features: features }),
+    style: function (feature) {
+      var c = feature.get('color');
+      return [
+        new ol.style.Style({ image: new ol.style.Circle({
+          radius: 11,
+          fill: new ol.style.Fill({ color: withAlpha(c, 0.22) }), stroke: null }) }),
+        new ol.style.Style({ image: new ol.style.Circle({
+          radius: 7,
+          fill: new ol.style.Fill({ color: c }),
+          stroke: new ol.style.Stroke({ color: '#FFFFFF', width: 2 }) }) })
+      ];
+    }
+  });
+  var map = new ol.Map({
+    target: 'map',
+    layers: [
+      new ol.layer.Tile({ source: new ol.source.OSM({ attributions: '&copy; OpenStreetMap contributors' }) }),
+      vectorLayer
+    ],
+    view: new ol.View({ center: ol.proj.fromLonLat([__CLON__, __CLAT__]), zoom: 16 })
+  });
+  pts.forEach(function (p) {
+    var el = document.createElement('div');
+    el.className = 'fh-label';
+    el.textContent = p.label;
+    map.addOverlay(new ol.Overlay({
+      element: el,
+      position: ol.proj.fromLonLat([p.lon, p.lat]),
+      positioning: 'bottom-center',
+      offset: [0, -16],
+      stopEvent: false
+    }));
+  });
+</script></body></html>"""
+        _leaf_html = (_leaf_html.replace("__DATA__", _json_map.dumps(_mk, ensure_ascii=False))
+                      .replace("__CLAT__", str(_clat)).replace("__CLON__", str(_clon)))
+        components.html(_leaf_html, height=470)
+        _leg = " ".join(f'<span style="display:inline-block;margin:4px 5px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);"><span style="color:{c};">&#9679;</span> {n}</span>' for n, c in _LEGEND.items())
+        st.markdown(f'<div style="text-align:center;color:#FFFFFF;font-size:.85rem;">{_leg}</div>', unsafe_allow_html=True)
     _, mid, _ = st.columns([1, 1, 1])
     with mid:
         st.button("Сменить роль", key="btn_role_student", on_click=_reset_role, use_container_width=True)
@@ -581,7 +784,7 @@ import base64
 BG_CANDIDATES = [DATA_DIR / f"background.{ext}" for ext in ("jpg", "jpeg", "png", "webp")]
 BG_FILE = next((p for p in BG_CANDIDATES if p.exists()), None)
 BG_BLUR = 8        # размытие фото, px
-BG_DIM = 0.4       # яркость фото: 0 — чёрный, 1 — как есть
+BG_DIM = 0.2       # яркость фото: 0 — чёрный, 1 — как есть
 if BG_FILE is not None:
     _mime = {"png": "image/png", "webp": "image/webp"}.get(BG_FILE.suffix[1:], "image/jpeg")
     _b64 = base64.b64encode(BG_FILE.read_bytes()).decode()
@@ -638,7 +841,7 @@ if view == VIEWS[0]:
         st.session_state.calc_sub = k
 
     _sub = st.session_state.calc_sub
-    _cols = st.columns([1, 2.2, 0.08, 2.2, 0.08, 2.2, 0.08, 2.6, 1], gap="small")
+    _cols = st.columns([0.3, 2.7, 0.1, 2.5, 0.1, 2.9, 0.1, 3.3, 0.3], gap="small")
     _items = [(1, "ts", "Временные ряды"), (3, "hm", "Тепловая карта"),
               (5, "sub", "Блюда-заменители"), (7, "tbl", "Таблицы и показатели")]
     for _pos, _k, _label in _items:
@@ -648,7 +851,7 @@ if view == VIEWS[0]:
                           type="primary" if _sub == _k else "secondary", use_container_width=True)
     for _pos in (2, 4, 6):
         with _cols[_pos]:
-            st.markdown('<div style="width:2px;height:40px;background:#FFFFFF;margin:0 auto;"></div>', unsafe_allow_html=True)
+            st.markdown('<div style="width:2px;height:26px;background:#FFFFFF;margin:12px auto 0 auto;"></div>', unsafe_allow_html=True)
     if _sub == "ts":
         st.markdown('<div class="hero">Поток по 15-минутным интервалам<span>Столовая и кафе</span></div>', unsafe_allow_html=True)
         fig = go.Figure()
@@ -660,7 +863,7 @@ if view == VIEWS[0]:
                                  fill="tozeroy", fillcolor="rgba(255,176,32,0.10)"))
         fig.update_layout(
             template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="Montserrat", color="#BBBBBB"), height=460,
+            font=dict(family="Inter", color="#BBBBBB"), height=460,
             margin=dict(l=10, r=10, t=10, b=10),
             legend=dict(orientation="h", y=1.08, x=0.5, xanchor="center", bgcolor="rgba(0,0,0,0)"),
             xaxis=dict(showgrid=False, tickangle=-45, color="#777"),
@@ -688,16 +891,16 @@ if view == VIEWS[0]:
             marker=dict(color=strength, colorscale=[[0, "#2a2a2a"], [0.5, "#7FB2FF"], [1, "#FFB020"]],
                         cmin=-0.1, cmax=0.5, line=dict(width=0)),
             text=[f"{v:.2f}" for v in ordered["Замещение (очищенная связь)"]], textposition="outside",
-            textfont=dict(size=14, color="#FFFFFF", family="Montserrat"),
+            textfont=dict(size=14, color="#FFFFFF", family="Inter"),
             customdata=ordered["Блюдо столовой"],
             hovertemplate="%{y}<br>Блюдо столовой: %{customdata}<br>Сила: %{x:.2f}<extra></extra>",
         ))
         fig.update_layout(
             template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="Montserrat", color="#BBBBBB"), height=380,
+            font=dict(family="Inter", color="#BBBBBB"), height=380,
             margin=dict(l=10, r=40, t=10, b=10), bargap=0.45,
             xaxis=dict(range=[-0.7, 0.3], zeroline=True, zerolinecolor="#555", showgrid=False, color="#777"),
-            yaxis=dict(showgrid=False, color="#FFFFFF", tickfont=dict(size=14, color="#FFFFFF", family="Montserrat"), automargin=True),
+            yaxis=dict(showgrid=False, color="#FFFFFF", tickfont=dict(size=14, color="#FFFFFF", family="Inter"), automargin=True),
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
@@ -709,16 +912,16 @@ if view == VIEWS[0]:
             marker=dict(color=ord2[load_col], colorscale=[[0, "#2a2a2a"], [0.5, "#7FB2FF"], [1, "#FFFFFF"]],
                         cmin=-0.2, cmax=1, line=dict(width=0)),
             text=[f"{v:.2f}" for v in ord2[load_col]], textposition="outside",
-            textfont=dict(size=14, color="#FFFFFF", family="Montserrat"),
+            textfont=dict(size=14, color="#FFFFFF", family="Inter"),
             customdata=ord2["Блюдо столовой"],
             hovertemplate="%{y}<br>Блюдо столовой: %{customdata}<br>Связь с загрузкой: %{x:.2f}<extra></extra>",
         ))
         fig2.update_layout(
             template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="Montserrat", color="#BBBBBB"), height=380,
+            font=dict(family="Inter", color="#BBBBBB"), height=380,
             margin=dict(l=10, r=40, t=10, b=10), bargap=0.45,
             xaxis=dict(range=[-0.3, 1.1], zeroline=True, zerolinecolor="#555", showgrid=False, color="#777"),
-            yaxis=dict(showgrid=False, color="#FFFFFF", tickfont=dict(size=14, color="#FFFFFF", family="Montserrat"), automargin=True),
+            yaxis=dict(showgrid=False, color="#FFFFFF", tickfont=dict(size=14, color="#FFFFFF", family="Inter"), automargin=True),
         )
         st.plotly_chart(fig2, use_container_width=True, config={"displayModeBar": False})
         st.markdown('<div style="text-align:center;color:#FFFFFF;opacity:.85;font-size:.85rem;">Высокая связь означает, что аналог покупают чаще в загруженные дни. Это общий спрос, а не замещение.</div>', unsafe_allow_html=True)
@@ -761,9 +964,11 @@ elif view == VIEWS[5]:
     st.markdown('<div class="sub">Текущая загрузка</div>', unsafe_allow_html=True)
     q_now = st.number_input("Сейчас в столовой: покупок (чеков) за 15 минут", 0, 300, 12, key="q_now",
         help="Введите число из кассы за последние 15 минут. По нему строится совет студенту.")
-    c_now = st.number_input("Сейчас в кафе: покупок (чеков) за 15 минут", 0, 300, 5, key="c_now",
-        help="Введите число из кассы кафе за последние 15 минут.")
-    save_current(int(q_now), int(c_now))
+    c_now = st.number_input("Сейчас в кафе 1: покупок (чеков) за 15 минут", 0, 300, 5, key="c_now",
+        help="Введите число из кассы кафе 1 за последние 15 минут.")
+    c2_now = st.number_input("Сейчас в кафе 2: покупок (чеков) за 15 минут", 0, 300, 3, key="c2_now",
+        help="Введите число из кассы кафе 2 за последние 15 минут.")
+    save_current(int(q_now), int(c_now), int(c2_now))
     preview = student_advice(p, q_now, c_now)
     st.markdown('<div style="color:#FFFFFF;opacity:.85;font-size:.85rem;margin-top:1.2rem;">Так будет выглядеть сообщение студентам. Оно меняется вместе с порогами и зависит от текущего времени.</div>', unsafe_allow_html=True)
     st.markdown(f'<div class="glass" style="font-size:.95rem;color:#FFFFFF;">{preview}</div>', unsafe_allow_html=True)

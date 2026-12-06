@@ -2,20 +2,21 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"/>
 <style>
   html, body { margin:0; padding:0; background:transparent; overflow:hidden;
-    font-family:'Montserrat','Segoe UI',sans-serif; color:#FFFFFF; }
+    font-family:'Inter','Segoe UI',sans-serif; color:#FFFFFF; }
   .wrap { padding:8px 28px 0 28px; user-select:none; }
   .label { font-size:12px; letter-spacing:.16em; text-transform:uppercase; margin-bottom:30px; }
   .area { position:relative; height:44px; cursor:pointer; touch-action:none; outline:none; }
   .track { position:absolute; left:0; right:0; top:50%; height:8px; margin-top:-4px;
     background:#FFFFFF; border:none; box-shadow:none; }
-  .knob { position:absolute; top:50%; width:24px; height:24px; margin:-12px 0 0 -12px;
-    border-radius:50%; background:#000000; border:none; box-shadow:0 0 0 0 rgba(0,0,0,0);
-    transition:box-shadow .25s ease, transform .25s ease; }
-  .area:hover .knob { box-shadow:0 0 0 5px rgba(0,0,0,.18), 0 0 14px 5px rgba(0,0,0,.45); }
+  .knob { position:absolute; top:50%; width:26px; height:26px; margin:-13px 0 0 -13px;
+    border-radius:50%; background:#000000; border:2px solid #FFFFFF; box-sizing:border-box;
+    box-shadow:0 0 10px 2px rgba(255,255,255,.55); transition:box-shadow .25s ease, transform .25s ease; }
+  .area:hover .knob { box-shadow:0 0 0 5px rgba(255,255,255,.2), 0 0 16px 5px rgba(255,255,255,.6); }
   .knob.active { transform:scale(1.12);
-    box-shadow:0 0 0 9px rgba(0,0,0,.22), 0 0 22px 9px rgba(0,0,0,.6); }
+    box-shadow:0 0 0 9px rgba(255,255,255,.22), 0 0 24px 9px rgba(255,255,255,.7); }
   .bubble { position:absolute; top:-6px; transform:translateX(-50%); font-size:14px; font-weight:500;
     color:#FFFFFF; white-space:nowrap; }
   .ends { position:relative; height:16px; font-size:12px; color:#FFFFFF; margin-top:6px; }

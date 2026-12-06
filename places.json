@@ -1,0 +1,8 @@
+{
+  "institute": {"name": "Университет", "lat": null, "lon": null},
+  "places": [
+    {"name": "Столовая", "type": "cafeteria", "load_key": "queue", "lat": 51.529681, "lon": 45.978191},
+    {"name": "Кафе 1", "type": "cafe", "load_key": "cafe", "lat": 51.530347, "lon": 45.980252},
+    {"name": "Кафе 2", "type": "cafe", "load_key": "cafe2", "lat": 51.531375, "lon": 45.980074}
+  ]
+}
